@@ -26,7 +26,7 @@ class TenantStoreRequest extends FormRequest
             'id' => 'required|string|unique:tanant, id',
             'name' => 'required|string',
             'phone' => 'required|string',
-            'email' => 'required|stirng|unique:businesses, email'
+            'email' => 'required|string|unique:businesses, email'
         ];
     }
 }

@@ -1,16 +1,32 @@
-
 <?php
 
-namespace App\Service;
+namespace App\Dto\Tenant;
 
-use App\Dto\Tenant\TenantIndexInput;
-use App\Models\Tenant;
-use Illuminate\Pagination\LengthAwarePaginator;
-
-class TenantService
+class TenantUpdateInput
 {
-    public function index(TenantIndexInput $input): LengthAwarePaginator
+    public function __construct(
+        public readonly string $tenantId,
+        public readonly string $name,
+        public readonly string $phone,
+        public readonly string $email
+    ) {}
+
+    public static function fromArray(array $data)
     {
-        return Tenant::query()->paginate(perPage: $input->perPage, page: $input->page);
+        return new self(
+            tenantId: $data['tenant_id'],
+            name: $data['name'],
+            phone: $data['phone'],
+            email: $data['email']
+        );
+    }
+
+    public function toArray()
+    {
+        return [
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'email' => $this->email
+        ];
     }
 }
