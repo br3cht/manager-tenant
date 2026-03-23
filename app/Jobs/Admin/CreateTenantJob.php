@@ -3,7 +3,7 @@
 namespace App\Jobs\Admin;
 
 use App\Dto\Tenant\TenantStoreInput;
-use App\Dto\User\UserCreateInput;
+use App\Dto\User\UserWithPassword;
 use App\Repository\BusinessRepository;
 use App\Repository\TenantRepository;
 use Exception;
@@ -44,7 +44,11 @@ class CreateTenantJob implements ShouldQueue
                 'tenant_id' => $tenant->id,
             ]);
 
-            SeedTenantDatabaseJob::dispatch($tenant->id, $this->createUserInput());
+            SeedTenantDatabaseJob::dispatch(
+                tenantId: $tenant->id,
+                tenantName: $this->input->name,
+                userWithPassword: $this->createUserInput()
+            );
         } catch (\Exception $e) {
             Log::error('CreateTenantJob: Failed to create tenant', [
                 'error' => $e->getMessage(),
@@ -55,15 +59,17 @@ class CreateTenantJob implements ShouldQueue
         }
     }
 
-    private function createUserInput(): UserCreateInput
+    private function createUserInput(): UserWithPassword
     {
         $password = App::environment('local') ? 'password' : Str::random(10);
 
-        return UserCreateInput::fromArray([
-            'name' => $this->input->name,
-            'email' => $this->input->email,
-            'phone' => $this->input->phone,
-            'password' => Hash::make($password)
-        ]);
+        return new UserWithPassword(
+            user: new \App\Dto\User\UserCreateInput(
+                name: $this->input->name,
+                email: $this->input->email,
+                password: Hash::make($password)
+            ),
+            plainPassword: $password
+        );
     }
 }
